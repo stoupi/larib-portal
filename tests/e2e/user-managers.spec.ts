@@ -12,7 +12,8 @@ async function login(page: Page, email: string) {
   await page.waitForURL((url) => url.pathname === '/en/dashboard', { timeout: 60000 })
 }
 
-test('a user manager invites a member and opens them only their own applications', async ({ page }) => {
+test('a user manager invites a member, creates a position and opens them their own applications plus Training Best-of', async ({ page }) => {
+  const newPosition = `Research fellow ${Date.now()}`
   const inviteeEmail = `invitee-${Date.now()}@larib-portal.test`
   const secondInviteeEmail = `invitee-publications-${Date.now()}@larib-portal.test`
 
@@ -28,8 +29,16 @@ test('a user manager invites a member and opens them only their own applications
   await expect(inviteDialog.getByRole('checkbox', { name: 'Leave management' })).toBeVisible()
   await expect(inviteDialog.getByRole('checkbox', { name: 'Publications' })).toBeVisible()
   await expect(inviteDialog.getByRole('checkbox', { name: 'Core Lab' })).toHaveCount(0)
-  await expect(inviteDialog.getByRole('checkbox', { name: 'Training Best-of' })).toHaveCount(0)
+  await expect(inviteDialog.getByRole('checkbox', { name: 'Training Best-of' })).toBeVisible()
   await expect(inviteDialog.getByText(/Member access only/)).toBeVisible()
+  await expect(inviteDialog.getByText('0 / 3 selected')).toBeVisible()
+  await expect(inviteDialog.getByTitle('Welcome Email Preview')).toBeVisible()
+
+  await inviteDialog.getByRole('button', { name: '+ New position' }).click()
+  await inviteDialog.getByRole('textbox', { name: 'New position' }).fill(newPosition)
+  await inviteDialog.getByRole('button', { name: 'Create position' }).click()
+  await expect(page.getByText('Position created')).toBeVisible({ timeout: 30000 })
+  await expect(inviteDialog.getByLabel('Position', { exact: true })).toHaveValue(newPosition)
 
   await inviteDialog.getByLabel('First name').fill('Ada')
   await inviteDialog.getByLabel('Last name').fill('Lovelace')
@@ -38,6 +47,7 @@ test('a user manager invites a member and opens them only their own applications
   await inviteDialog.getByLabel('Departure date').fill('2027-09-30')
   await expect(inviteDialog.getByLabel('Number of leave days')).toHaveCount(0)
   await inviteDialog.getByRole('checkbox', { name: 'Leave management' }).click()
+  await inviteDialog.getByRole('checkbox', { name: 'Training Best-of' }).click()
   await inviteDialog.getByRole('button', { name: 'Send invitation' }).click()
   await expect(inviteDialog.getByLabel('Number of leave days')).toHaveAttribute('aria-invalid', 'true')
   await expect(inviteDialog).toBeVisible()
@@ -47,6 +57,8 @@ test('a user manager invites a member and opens them only their own applications
 
   const inviteeRow = page.getByRole('row').filter({ hasText: inviteeEmail })
   await expect(inviteeRow).toContainText('Leave management')
+  await expect(inviteeRow).toContainText('Training Best-of')
+  await expect(inviteeRow).toContainText(newPosition)
   await expect(inviteeRow).not.toContainText('Publications')
 
   await inviteeRow.getByRole('button', { name: 'Add applications to Ada Lovelace' }).click()

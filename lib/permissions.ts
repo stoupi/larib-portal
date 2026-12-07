@@ -95,10 +95,16 @@ export function canManageUsers(user: WithUserManagement): boolean {
   return isSuperAdmin(user) || user.canManageUsers === true
 }
 
+export const OPEN_TO_EVERY_MANAGER: readonly ActiveApplication[] = ['BESTOF_LARIB']
+
 export function grantableApplications(user: WithUserManagement, now: Date = new Date()): ActiveApplication[] {
   if (isSuperAdmin(user)) return [...ACTIVE_APPLICATIONS]
   if (!canManageUsers(user)) return []
-  return toActiveApplications(accessibleApplications(user, now))
+  const grantable = new Set<ActiveApplication>([
+    ...toActiveApplications(accessibleApplications(user, now)),
+    ...OPEN_TO_EVERY_MANAGER,
+  ])
+  return ACTIVE_APPLICATIONS.filter((application) => grantable.has(application))
 }
 
 export function ungrantableApplications(

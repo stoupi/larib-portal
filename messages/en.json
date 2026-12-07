@@ -3325,7 +3325,7 @@
   "userManagement": {
     "navLabel": "Users",
     "title": "Users",
-    "subtitle": "Invite members and open them the applications you have access to.",
+    "subtitle": "Invite members and open them the applications you have access to, as well as Training Best-of.",
     "inviteButton": "Invite a user",
     "inviteTitle": "Invite a user",
     "inviteDescription": "They will receive an email to set their password.",
@@ -3334,6 +3334,7 @@
     "email": "Email",
     "position": "Position",
     "noPosition": "No position",
+    "sectionPositionSchedule": "Position & schedule",
     "emailLanguage": "Email language",
     "arrivalDate": "Arrival date",
     "departureDate": "Departure date",
@@ -3355,7 +3356,7 @@
     "noResult": "No user found",
     "errors": {
       "USER_ALREADY_EXISTS": "An account already exists with this email: add applications to it from the list instead.",
-      "APPLICATION_NOT_GRANTABLE": "You can only grant the applications you have access to.",
+      "APPLICATION_NOT_GRANTABLE": "You can only grant the applications you have access to, as well as Training Best-of.",
       "Forbidden": "You are not allowed to manage users.",
       "generic": "The action failed."
     }

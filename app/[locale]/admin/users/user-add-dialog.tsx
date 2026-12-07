@@ -22,18 +22,14 @@ import { useState } from 'react'
 import { useAction } from 'next-safe-action/hooks'
 import { createUserInviteAction, createPositionAction, updatePositionAction, deletePositionsAction } from './actions'
 import { toast } from 'sonner'
-import { Check, UserPlus, Send, Plus } from 'lucide-react'
+import { Check, Send, Plus } from 'lucide-react'
 import DeletableSelectManager from '@/app/[locale]/bestof-larib/components/deletable-select-manager'
 import { FileUpload } from '@/components/ui/file-upload'
-import { renderWelcomeEmail } from '@/lib/email/welcome-template'
 import { ACTIVE_APPLICATIONS as AVAILABLE_APPLICATIONS, type ActiveApplication as AvailableApplication } from '@/lib/permissions'
-
-const APP_DOT: Record<AvailableApplication, string> = {
-  BESTOF_LARIB: '#ec3b68',
-  CONGES: '#6366f1',
-  PUBLICATIONS: '#0d9488',
-  CORELAB: '#122f54',
-}
+import { ApplicationDot } from '@/app/[locale]/components/user-invite/application-dot'
+import { FormSection, SelectedCountBadge } from '@/app/[locale]/components/user-invite/form-section'
+import { InviteDialogBanner } from '@/app/[locale]/components/user-invite/invite-dialog-banner'
+import { WelcomeEmailPreview } from '@/app/[locale]/components/user-invite/welcome-email-preview'
 
 const AddUserSchema = z.object({
   email: z.string().email(),
@@ -177,21 +173,6 @@ export function AddUserDialog({ positions, locale }: { positions: Array<{ id: st
     setConfirmNoAppsOpen(false)
   }
 
-  // Email preview values
-  const previewEmail = watch('email') || 'user@example.com'
-  const previewEnd = watch('departureDate')
-  const emailLang = watch('emailLanguage') || 'en'
-
-  const previewEmailContent = renderWelcomeEmail({
-    to: previewEmail,
-    locale: emailLang,
-    firstName: watch('firstName') || undefined,
-    lastName: watch('lastName') || undefined,
-    position: watch('position') || null,
-    setupLink: 'https://larib-portal.app/welcome/set-up-your-account',
-    accessEndDate: previewEnd ? new Date(previewEnd) : null,
-  })
-
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -199,26 +180,10 @@ export function AddUserDialog({ positions, locale }: { positions: Array<{ id: st
       </DialogTrigger>
       <DialogContent className="sm:max-w-2xl p-0 gap-0 max-h-[90vh] overflow-hidden flex flex-col">
         <form className="flex flex-1 min-h-0 flex-col" onSubmit={onSubmit}>
-          <div className="relative bg-bg-surface px-6 py-4">
-            <span className="absolute left-0 top-0 h-full w-1 rounded-l-lg bg-coral-500" />
-            <div className="flex items-start gap-3">
-              <div className="rounded-xl bg-coral-50 p-2.5 text-coral-600">
-                <UserPlus className="h-5 w-5" />
-              </div>
-              <DialogHeader className="gap-0.5">
-                <DialogTitle className="text-lg font-bold">{t('addNewUser')}</DialogTitle>
-                <p className="text-sm text-text-secondary">{t('addUserSubtitle')}</p>
-              </DialogHeader>
-            </div>
-          </div>
+          <InviteDialogBanner title={t('addNewUser')} subtitle={t('addUserSubtitle')} />
 
           <div className="flex-1 overflow-y-auto bg-bg-app px-6 py-5 space-y-4">
-            <section className="rounded-xl border border-line bg-bg-surface p-5">
-              <div className="flex items-center gap-2 mb-4">
-                <span className="h-1.5 w-1.5 rounded-full bg-coral-500" />
-                <span className="text-xs font-semibold uppercase tracking-wide text-coral-600">{t('sectionIdentity')}</span>
-                <span className="h-px flex-1 bg-line ml-2" />
-              </div>
+            <FormSection title={t('sectionIdentity')}>
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-text-primary mb-1.5">{t('firstName')}</label>
@@ -233,14 +198,9 @@ export function AddUserDialog({ positions, locale }: { positions: Array<{ id: st
                   <Input type="email" required {...register('email')} />
                 </div>
               </div>
-            </section>
+            </FormSection>
 
-            <section className="rounded-xl border border-line bg-bg-surface p-5">
-              <div className="flex items-center gap-2 mb-4">
-                <span className="h-1.5 w-1.5 rounded-full bg-coral-500" />
-                <span className="text-xs font-semibold uppercase tracking-wide text-coral-600">{t('sectionRoleSchedule')}</span>
-                <span className="h-px flex-1 bg-line ml-2" />
-              </div>
+            <FormSection title={t('sectionRoleSchedule')}>
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-text-primary mb-1.5">{t('role')}</label>
@@ -279,14 +239,9 @@ export function AddUserDialog({ positions, locale }: { positions: Array<{ id: st
                   </Select>
                 </div>
               </div>
-            </section>
+            </FormSection>
 
-            <section className="rounded-xl border border-line bg-bg-surface p-5">
-              <div className="flex items-center gap-2 mb-4">
-                <span className="h-1.5 w-1.5 rounded-full bg-coral-500" />
-                <span className="text-xs font-semibold uppercase tracking-wide text-coral-600">{t('sectionProfilePhoto')}</span>
-                <span className="h-px flex-1 bg-line ml-2" />
-              </div>
+            <FormSection title={t('sectionProfilePhoto')}>
               <FileUpload
                 accept="image/*"
                 maxSize={5 * 1024 * 1024}
@@ -296,16 +251,12 @@ export function AddUserDialog({ positions, locale }: { positions: Array<{ id: st
                 labels={{ select: t('selectImage'), helper: t('profilePhotoHelp') }}
               />
               <input type="hidden" {...register('profilePhoto')} />
-            </section>
+            </FormSection>
 
-            <section className="rounded-xl border border-line bg-bg-surface p-5">
-              <div className="flex items-center gap-2 mb-4">
-                <span className="h-1.5 w-1.5 rounded-full bg-coral-500" />
-                <span className="text-xs font-semibold uppercase tracking-wide text-coral-600">{t('sectionAllowedApps')}</span>
-                <span className="ml-auto text-xs font-semibold px-2.5 py-1 rounded-full bg-coral-50 text-coral-600">
-                  {apps.size} / {AVAILABLE_APPLICATIONS.length} {t('applicationsSelected')}
-                </span>
-              </div>
+            <FormSection
+              title={t('sectionAllowedApps')}
+              badge={<SelectedCountBadge label={`${apps.size} / ${AVAILABLE_APPLICATIONS.length} ${t('applicationsSelected')}`} />}
+            >
               <div className="rounded-lg border border-line overflow-hidden">
                 <Table>
                   <TableHeader>
@@ -323,7 +274,7 @@ export function AddUserDialog({ positions, locale }: { positions: Array<{ id: st
                       return (
                         <TableRow key={app} className={isSelected || isAdminSelected ? 'bg-coral-50/60' : undefined}>
                           <TableCell className="text-sm font-medium text-text-primary">
-                            <span className="inline-block h-2 w-2 rounded-full mr-2" style={{ backgroundColor: APP_DOT[app] }} />
+                            <ApplicationDot application={app} />
                             {appLabel}
                           </TableCell>
                           <TableCell className="p-0 text-center">
@@ -386,29 +337,18 @@ export function AddUserDialog({ positions, locale }: { positions: Array<{ id: st
                   />
                 </div>
               )}
-            </section>
+            </FormSection>
 
-            <section className="rounded-xl border border-line bg-bg-surface p-5">
-              <div className="flex items-center gap-2 mb-4">
-                <span className="h-1.5 w-1.5 rounded-full bg-coral-500" />
-                <span className="text-xs font-semibold uppercase tracking-wide text-coral-600">{t('welcomeEmailPreview')}</span>
-                <span className="h-px flex-1 bg-line ml-2" />
-              </div>
-              <div className="rounded-lg border border-line overflow-hidden">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line bg-bg-app px-4 py-2.5 text-xs">
-                  <span className="text-text-muted">{t('emailTo')}</span>
-                  <span className="text-text-primary font-medium">{previewEmail}</span>
-                  <span className="text-line">·</span>
-                  <span className="text-text-muted">{t('emailSubjectLabel')}</span>
-                  <span className="text-text-primary font-medium truncate">{previewEmailContent.subject}</span>
-                </div>
-                <iframe
-                  title={t('welcomeEmailPreview')}
-                  srcDoc={previewEmailContent.html}
-                  className="block w-full h-[520px] bg-white"
-                />
-              </div>
-            </section>
+            <WelcomeEmailPreview
+              preview={{
+                email: watch('email') ?? '',
+                locale: watch('emailLanguage') || 'en',
+                firstName: watch('firstName') ?? '',
+                lastName: watch('lastName') ?? '',
+                position: watch('position') ?? '',
+                departureDate: watch('departureDate') ?? '',
+              }}
+            />
           </div>
 
           <div className="flex items-center justify-end gap-3 border-t border-line bg-bg-surface px-6 py-4">

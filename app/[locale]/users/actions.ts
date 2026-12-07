@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache"
 import { userManagerAction } from "@/actions/safe-action"
 import { ACTIVE_APPLICATIONS, isSuperAdmin, ungrantableApplications } from "@/lib/permissions"
 import { createPlaceholderUserWithAccessPeriods } from "@/lib/services/users"
-import { listPositions } from "@/lib/services/positions"
+import { ensurePosition, listPositions } from "@/lib/services/positions"
 import { createInvitation } from "@/lib/services/invitations"
 import { accessPeriodsEndingOnDay } from "@/lib/services/access-periods"
 import {
@@ -59,7 +59,19 @@ const InviteMemberSchema = z.object({
   departureDate: z.string().min(1),
   locale: z.enum(["en", "fr"]),
   leaveDays: LeaveDaysSchema,
+  profilePhoto: z.string().url().or(z.literal("")).optional().nullable(),
 })
+
+const CreatePositionSchema = z.object({ name: z.string().trim().min(1).max(100) })
+
+export const createMemberPositionAction = userManagerAction
+  .inputSchema(CreatePositionSchema)
+  .action(async ({ parsedInput }) => {
+    const position = await ensurePosition(parsedInput.name)
+    revalidatePath("/users")
+    revalidatePath("/admin/users")
+    return position
+  })
 
 export const inviteMemberAction = userManagerAction
   .inputSchema(InviteMemberSchema)
@@ -91,6 +103,7 @@ export const inviteMemberAction = userManagerAction
         arrivalDate,
         departureDate,
         congesTotalDays: leaveDays ?? 0,
+        profilePhoto: parsedInput.profilePhoto || null,
       },
       accessPeriodsEndingOnDay(parsedInput.applications, parsedInput.departureDate),
     )

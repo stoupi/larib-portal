@@ -128,8 +128,11 @@ describe('user managers', () => {
     expect(canManageUsers({ ...manager, canManageUsers: false })).toBe(false)
   })
 
-  it('lets a manager grant only the applications they can open themselves', () => {
+  it('lets a manager grant the applications they can open themselves, plus Training Best-of', () => {
     expect(grantableApplications(manager, NOW).sort()).toEqual(['BESTOF_LARIB', 'CONGES'])
+    const publicationsManager = { role: 'USER' as const, canManageUsers: true, applications: ['CONGES' as const], adminApplications: ['PUBLICATIONS' as const], accessPeriods: [] }
+    expect(grantableApplications(publicationsManager, NOW).sort()).toEqual(['BESTOF_LARIB', 'CONGES', 'PUBLICATIONS'])
+    expect(ungrantableApplications(publicationsManager, ['BESTOF_LARIB', 'CORELAB'], NOW)).toEqual(['CORELAB'])
     expect(grantableApplications({ ...manager, canManageUsers: false }, NOW)).toEqual([])
     expect(grantableApplications({ role: 'ADMIN' }, NOW)).toEqual(['BESTOF_LARIB', 'CONGES', 'PUBLICATIONS', 'CORELAB'])
   })

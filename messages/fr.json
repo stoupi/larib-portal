@@ -3323,7 +3323,7 @@
   "userManagement": {
     "navLabel": "Utilisateurs",
     "title": "Utilisateurs",
-    "subtitle": "Invitez des membres et ouvrez-leur les applications auxquelles vous avez accès.",
+    "subtitle": "Invitez des membres et ouvrez-leur les applications auxquelles vous avez accès, ainsi que Training Best-of.",
     "inviteButton": "Inviter un utilisateur",
     "inviteTitle": "Inviter un utilisateur",
     "inviteDescription": "La personne recevra un e-mail pour créer son mot de passe.",
@@ -3332,6 +3332,7 @@
     "email": "E-mail",
     "position": "Poste",
     "noPosition": "Aucun poste",
+    "sectionPositionSchedule": "Poste & planning",
     "emailLanguage": "Langue de l'e-mail",
     "arrivalDate": "Date d'arrivée",
     "departureDate": "Date de départ",
@@ -3353,7 +3354,7 @@
     "noResult": "Aucun utilisateur trouvé",
     "errors": {
       "USER_ALREADY_EXISTS": "Un compte existe déjà avec cet e-mail : ajoutez-lui plutôt des applications depuis la liste.",
-      "APPLICATION_NOT_GRANTABLE": "Vous ne pouvez attribuer que les applications auxquelles vous avez accès.",
+      "APPLICATION_NOT_GRANTABLE": "Vous ne pouvez ouvrir que les applications auxquelles vous avez accès, ainsi que Training Best-of.",
       "Forbidden": "Vous n'avez pas le droit de gérer les utilisateurs.",
       "generic": "L'action a échoué."
     }

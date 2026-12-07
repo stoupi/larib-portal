@@ -26,13 +26,8 @@ import DeletableSelectManager from '@/app/[locale]/bestof-larib/components/delet
 import { FileUpload } from '@/components/ui/file-upload';
 import { ACTIVE_APPLICATIONS as AVAILABLE_APPLICATIONS, type ActiveApplication as AvailableApplication } from '@/lib/permissions';
 import { AccessPeriodFields } from './access-period-fields';
+import { ApplicationDot } from '@/app/[locale]/components/user-invite/application-dot';
 
-const APP_DOT: Record<AvailableApplication, string> = {
-	BESTOF_LARIB: '#ec3b68',
-	CONGES: '#6366f1',
-	PUBLICATIONS: '#0d9488',
-	CORELAB: '#122f54',
-};
 
 const FormSchema = z.object({
 	id: z.string(),
@@ -357,7 +352,7 @@ export function UserEditDialog({
 											return (
 												<TableRow key={app} className={isSelected || isAdminSelected ? 'bg-coral-50/60' : undefined}>
 													<TableCell className='text-sm font-medium text-text-primary'>
-														<span className='inline-block h-2 w-2 rounded-full mr-2' style={{ backgroundColor: APP_DOT[app] }} />
+														<ApplicationDot application={app} />
 														{appLabel}
 													</TableCell>
 													<TableCell className='p-0 text-center'>
